@@ -1,0 +1,72 @@
+{% extends "booking/base.html" %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3 class="mb-3">Current Bookings</h3>
+  <div class="row g-3">
+    {% for b in current %}
+      <div class="col-12 col-md-6">
+        <div class="card shadow-sm booking-card">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="card-title">{{ b.travel_option.type }}: {{ b.travel_option.source }} → {{ b.travel_option.destination }}</h5>
+              <p class="card-text mb-1">
+                Seats: {{ b.num_seats }} &bull; Total: ₹{{ b.total_price }}
+              </p>
+              <p class="card-text text-muted mb-0">Departs: {{ b.travel_option.date_time }}</p>
+            </div>
+            <div>
+              <form method="post" action="{% url 'booking:cancel_booking' b.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-danger">Cancel</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-info">No current bookings.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="mt-5 mb-3">Past / Cancelled Bookings</h3>
+  <div class="row g-3">
+    {% for b in past %}
+      <div class="col-12 col-md-6">
+        <div class="card shadow-sm booking-card">
+          <div class="card-body">
+            <h5 class="card-title">{{ b.travel_option.source }} → {{ b.travel_option.destination }}</h5>
+            <p class="card-text mb-1">
+              Seats: {{ b.num_seats }} &bull; Total: ₹{{ b.total_price }}
+            </p>
+            <span class="badge 
+              {% if b.status == 'cancelled' %}bg-danger
+              {% elif b.status == 'completed' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ b.get_status_display }}
+            </span>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-light">No past bookings.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .booking-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+</style>
+{% endblock %}
